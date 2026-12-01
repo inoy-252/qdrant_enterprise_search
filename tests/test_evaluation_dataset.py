@@ -1,14 +1,6 @@
-"""
-Unit tests for the Benchmark Evaluation Dataset (evaluation_dataset.py).
-Verifies schema compliance, referential integrity between test queries and corpus,
-and balanced query type distribution.
-"""
-
 import unittest
 
 from evaluation_dataset import (
-    EVALUATION_DOCUMENTS,
-    GOLDEN_BENCHMARK_CASES,
     EvalCase,
     get_evaluation_documents,
     get_golden_benchmark_cases,
@@ -19,7 +11,7 @@ class TestEvaluationDataset(unittest.TestCase):
     """Validation suite for RAG benchmark golden dataset."""
 
     def test_evaluation_documents_schema(self):
-        """Verify each document in the evaluation corpus adheres to the required schema."""
+        """Verify each document in the evaluation corpus adhers to required schema."""
         docs = get_evaluation_documents()
         self.assertGreaterEqual(len(docs), 10)
         seen_ids = set()
@@ -38,7 +30,6 @@ class TestEvaluationDataset(unittest.TestCase):
             self.assertIn("department", doc["metadata"])
             self.assertIn("tier", doc["metadata"])
 
-            # Verify unique IDs
             self.assertNotIn(doc["id"], seen_ids)
             seen_ids.add(doc["id"])
 
@@ -58,19 +49,19 @@ class TestEvaluationDataset(unittest.TestCase):
 
     def test_expected_doc_ids_referential_integrity(self):
         """Verify all positive test cases map to an existing document ID in the corpus."""
-        doc_ids = {doc["id"] for doc in EVALUATION_DOCUMENTS}
+        doc_ids = {doc["id"] for doc in get_evaluation_documents()}
 
-        for case in GOLDEN_BENCHMARK_CASES:
+        for case in get_golden_benchmark_cases():
             if case.expected_doc_id is not None:
                 self.assertIn(
                     case.expected_doc_id,
                     doc_ids,
-                    f"Test case '{case.query}' references nonexistent doc_id {case.expected_doc_id}",
+                    f"Test case '{case.query}' reference nonexistent doc_id {case.expected_doc_id}",
                 )
 
     def test_query_type_distribution(self):
         """Ensure benchmark suite contains a balanced mix of retrieval challenges."""
-        query_types = {case.query_type for case in GOLDEN_BENCHMARK_CASES}
+        query_types = {case.query_type for case in get_golden_benchmark_cases()}
         expected_types = {"exact_code", "semantic", "hybrid", "negative"}
         self.assertEqual(query_types, expected_types)
 

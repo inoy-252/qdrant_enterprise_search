@@ -1,25 +1,18 @@
-"""
-Enterprise Evaluation Dataset & Benchmark Golden Test Set.
-Defines ground-truth evaluation queries, expected document references,
-and reference answers for automated RAG retrieval evaluation.
-"""
-
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 @dataclass
 class EvalCase:
     """Represents a single benchmark evaluation sample."""
+
     query: str
-    expected_doc_id: Optional[int]
+    expected_doc_id: int | None
     ground_truth_answer: str
     query_type: str  # "exact_code", "semantic", "hybrid", "negative"
     notes: str = ""
-
-
-# Enterprise Knowledge Base Corpus (10 Documents)
-EVALUATION_DOCUMENTS: List[Dict[str, Any]] = [
+    
+EVALUATION_DOCUMENTS: list[dict[str, Any]] = [
     {
         "id": 1,
         "title": "Network Gateway Troubleshooting Guide",
@@ -82,9 +75,7 @@ EVALUATION_DOCUMENTS: List[Dict[str, Any]] = [
     },
 ]
 
-
-# Golden Benchmark Test Cases (10 Test Queries)
-GOLDEN_BENCHMARK_CASES: List[EvalCase] = [
+GOLDEN_BENCHMARK_CASES: list[EvalCase] = [
     # 1. Exact Lexical Code Search (Tests Sparse BM25 advantage)
     EvalCase(
         query="ERR-NET-9002 firewall rule packet drops",
@@ -107,7 +98,6 @@ GOLDEN_BENCHMARK_CASES: List[EvalCase] = [
         query_type="exact_code",
         notes="Tests exact Kubernetes exit code matching.",
     ),
-
     # 2. Semantic Intent Search (Tests Dense Vector Embedding advantage)
     EvalCase(
         query="How much money can I spend on food when traveling abroad for work?",
@@ -130,7 +120,6 @@ GOLDEN_BENCHMARK_CASES: List[EvalCase] = [
         query_type="semantic",
         notes="Conceptual match with GDPR right-to-be-forgotten SLA.",
     ),
-
     # 3. Hybrid Technical Concept Search (Tests Reciprocal Rank Fusion combination)
     EvalCase(
         query="Deploying NVIDIA A100 GPU drivers with helm chart for model training",
@@ -153,7 +142,6 @@ GOLDEN_BENCHMARK_CASES: List[EvalCase] = [
         query_type="hybrid",
         notes="Combines DevOps architecture with specific percentage metrics.",
     ),
-
     # 4. Negative / Out-of-Corpus Query (Tests Hallucination Resistance & Fallback)
     EvalCase(
         query="What is the company policy regarding bringing pet dogs to the office?",
@@ -164,12 +152,10 @@ GOLDEN_BENCHMARK_CASES: List[EvalCase] = [
     ),
 ]
 
-
-def get_evaluation_documents() -> List[Dict[str, Any]]:
+def get_evaluation_documents() -> list[dict[str, Any]]:
     """Returns the curated benchmark enterprise corpus."""
     return EVALUATION_DOCUMENTS
 
-
-def get_golden_benchmark_cases() -> List[EvalCase]:
+def get_golden_benchmark_cases() -> list[EvalCase]:
     """Returns the golden test set with expected document references."""
     return GOLDEN_BENCHMARK_CASES
