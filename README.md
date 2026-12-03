@@ -45,5 +45,39 @@ GEMINI_API_KEY=your_gemini_api_key_here
 
 ---
 
+## Automated Evaluation & Benchmarks
+
+To verify search quality beyond manual spot-checks, the repository includes an automated evaluation suite built around a 10-document enterprise corpus and 10 golden test queries (`evaluation_dataset.py`) covering exact error codes, paraphrased questions, and hybrid queries.
+
+### 1. Retrieval Benchmark (`retrieval_evaluator.py`)
+Compares Dense embeddings, Sparse BM25 keyword matching, and Hybrid Reciprocal Rank Fusion (RRF) across 9 positive test queries (top-3 results):
+
+| Search Mode | Hit Rate@3 | Mean Reciprocal Rank (MRR) | Notes |
+| :--- | :---: | :---: | :--- |
+| **Dense (Gemini Embeddings)** | 100.0% | 1.000 | Ranked the target document first on all 9 queries. |
+| **Sparse (BM25)** | 88.9% | 0.889 | 100% on error codes, dropped to 66.7% on paraphrased queries. |
+| **Hybrid (RRF Fusion)** | 100.0% | 0.926 | Found every target document within top 3 across all query types. |
+
+Run the retrieval benchmark:
+```bash
+python retrieval_evaluator.py
+```
+
+### 2. End-to-End RAG Grading with RAGAS (`ragas_evaluator.py`)
+Uses Gemini (`gemini-3.5-flash-lite`) as an automated judge to grade generated answers against the retrieved Qdrant contexts and ground-truth reference answers:
+
+| Metric | Score | What It Measures |
+| :--- | :---: | :--- |
+| **Context Recall** | 1.0000 | Whether search retrieved all facts needed to match the answer key. |
+| **Faithfulness** | 0.9630 | Whether generated answers stayed grounded in the retrieved text. |
+| **Context Precision** | 0.9167 | Whether the most relevant documents were ranked at the top. |
+
+Run the RAGAS evaluation:
+```bash
+python ragas_evaluator.py
+```
+
+---
+
 ## Author
 Yasir Ahmad Lone (@inoy-252)

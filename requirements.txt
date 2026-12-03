@@ -2,3 +2,5 @@ qdrant-client
 google-genai
 python-dotenv
 pytest>=8.0.0
+ragas>=0.4.0
+langchain-google-genai
