@@ -104,3 +104,21 @@ def extract_pdf_chunks(
                 next_id += 1
 
     return records
+
+
+def ingest_pdf_to_qdrant(
+    pdf_path: str,
+    engine: Any,
+    chunk_size: int = 500,
+    overlap: int = 100,
+) -> int:
+    """Extracts PDF chunks and indexes them into QdrantHybridEngine."""
+    records = extract_pdf_chunks(
+        pdf_path=pdf_path,
+        chunk_size=chunk_size,
+        overlap=overlap,
+    )
+    if not records:
+        return 0
+    engine.index_batch(records)
+    return len(records)
