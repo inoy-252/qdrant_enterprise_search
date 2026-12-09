@@ -3,7 +3,12 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
-from pdf_ingestion import chunk_text, extract_pdf_chunks, table_to_markdown
+from pdf_ingestion import (
+    chunk_text,
+    extract_pdf_chunks,
+    ingest_pdf_to_qdrant,
+    table_to_markdown,
+)
 
 
 class TestPDFIngestion(unittest.TestCase):
@@ -38,6 +43,25 @@ class TestPDFIngestion(unittest.TestCase):
         self.assertEqual(len(records), 2)
         self.assertEqual(records[0]["metadata"]["type"], "table")
         self.assertEqual(records[1]["metadata"]["type"], "text")
+
+    def test_ingest_pdf_to_qdrant(self):
+        sample_records = [{"id": 1, "title": "doc", "content": "text", "metadata": {}}]
+        mock_engine = MagicMock()
+
+        with patch("pdf_ingestion.extract_pdf_chunks", return_value=sample_records):
+            count = ingest_pdf_to_qdrant("policy.pdf", mock_engine)
+
+        self.assertEqual(count, 1)
+        mock_engine.index_batch.assert_called_once_with(sample_records)
+
+    def test_ingest_pdf_to_qdrant_empty(self):
+        mock_engine = MagicMock()
+
+        with patch("pdf_ingestion.extract_pdf_chunks", return_value=[]):
+            count = ingest_pdf_to_qdrant("empty.pdf", mock_engine)
+
+        self.assertEqual(count, 0)
+        mock_engine.index_batch.assert_not_called()
 
 
 if __name__ == "__main__":
