@@ -79,5 +79,15 @@ python ragas_evaluator.py
 
 ---
 
+## PDF & Table Ingestion (`pdf_ingestion.py`)
+
+Extracts messy multi-page corporate PDFs into Qdrant without breaking table columns or cutting sentences at chunk boundaries:
+
+- **Table Extraction:** Uses `pdfplumber` to pull out tables separately and convert them into Markdown rows so column relationships stay intact.
+- **Overlap Chunking:** Splits body text into 500-character chunks with a 100-character overlap to preserve context across boundaries.
+- **Direct Indexing:** `ingest_pdf_to_qdrant(pdf_path, engine)` packages tables and text chunks with page/source metadata and indexes them into `QdrantHybridEngine`.
+
+---
+
 ## Author
 Yasir Ahmad Lone (@inoy-252)
