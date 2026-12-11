@@ -4,6 +4,7 @@ Extracts body text and structured tables from PDFs using pdfplumber,
 converts tables to Markdown, and splits long text into overlapping chunks.
 """
 
+import argparse
 from pathlib import Path
 from typing import Any
 
@@ -122,3 +123,30 @@ def ingest_pdf_to_qdrant(
         return 0
     engine.index_batch(records)
     return len(records)
+
+
+def main() -> None:
+    """CLI entrypoint to ingest a PDF into Qdrant and optionally run a test query."""
+    from hybrid_search_engine import QdrantHybridEngine
+
+    parser = argparse.ArgumentParser(description="Ingest a PDF into Qdrant Hybrid Search.")
+    parser.add_argument("pdf_path", help="Path to the PDF file to ingest.")
+    parser.add_argument("--collection", default="pdf_knowledge_base", help="Qdrant collection name.")
+    parser.add_argument("--query", default=None, help="Optional search query to run after indexing.")
+    args = parser.parse_args()
+
+    engine = QdrantHybridEngine(collection_name=args.collection)
+    try:
+        count = ingest_pdf_to_qdrant(args.pdf_path, engine)
+        print(f"Indexed {count} chunks/tables from {args.pdf_path} into '{args.collection}'.")
+
+        if args.query and count > 0:
+            hits = engine.hybrid_search(args.query, limit=3)
+            for idx, hit in enumerate(hits, start=1):
+                print(f"[{idx}] {hit['title']} (score={hit['score']})\n{hit['content']}\n")
+    finally:
+        engine.client.close()
+
+
+if __name__ == "__main__":
+    main()
