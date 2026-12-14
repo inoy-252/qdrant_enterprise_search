@@ -89,5 +89,20 @@ Extracts messy multi-page corporate PDFs into Qdrant without breaking table colu
 
 ---
 
+## Model Context Protocol (MCP) Server (`mcp_server.py`)
+
+Exposes Qdrant search and PDF ingestion as a standard MCP server over `stdio` so any MCP-compatible AI client (Claude Desktop, Cursor, Antigravity) can discover and use the knowledge base:
+
+- **Tool — `search_enterprise_docs`:** Runs Hybrid Search (Dense + BM25 RRF) across any Qdrant collection.
+- **Tool — `ingest_pdf_docs`:** Extracts tables and overlapping chunks from a PDF and indexes them directly into Qdrant.
+- **Resource — `qdrant://stats/{collection_name}`:** Returns live collection telemetry (point count, vector dimensions, fusion mode) as formatted JSON.
+
+Run the MCP server over `stdio`:
+```bash
+python mcp_server.py
+```
+
+---
+
 ## Author
 Yasir Ahmad Lone (@inoy-252)
