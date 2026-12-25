@@ -20,9 +20,7 @@ class TestMCPServer(unittest.TestCase):
             }
         ]
 
-        with patch(
-            "hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine
-        ):
+        with patch("hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine):
             output = search_enterprise_docs("Tokyo meal cap", "test_col", limit=2)
 
         self.assertIn("[Rule SEC-401] (score=0.92)", output)
@@ -36,9 +34,7 @@ class TestMCPServer(unittest.TestCase):
         mock_engine = MagicMock()
         mock_engine.hybrid_search.return_value = []
 
-        with patch(
-            "hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine
-        ):
+        with patch("hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine):
             output = search_enterprise_docs("unknown query")
 
         self.assertEqual(output, "No matching documents found.")
@@ -48,12 +44,8 @@ class TestMCPServer(unittest.TestCase):
         mock_engine = MagicMock()
 
         with (
-            patch(
-                "hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine
-            ),
-            patch(
-                "pdf_ingestion.ingest_pdf_to_qdrant", return_value=3
-            ) as mock_ingest,
+            patch("hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine),
+            patch("pdf_ingestion.ingest_pdf_to_qdrant", return_value=3) as mock_ingest,
         ):
             output = ingest_pdf_docs("/tmp/policy.pdf", "test_col")
 
@@ -72,9 +64,7 @@ class TestMCPServer(unittest.TestCase):
             "total_points": 5,
         }
 
-        with patch(
-            "hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine
-        ):
+        with patch("hybrid_search_engine.QdrantHybridEngine", return_value=mock_engine):
             output = get_collection_stats("test_col")
 
         parsed = json.loads(output)
